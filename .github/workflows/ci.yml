@@ -1,0 +1,55 @@
+name: CI — Self-test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run code-hygiene on test fixtures
+        id: scan
+        uses: ./
+        with:
+          scan-path: "tests/fixtures"
+          fail-on-warning: "false"
+          annotations: "true"
+        continue-on-error: true
+
+      - name: Verify findings were detected
+        shell: bash
+        env:
+          TOTAL: ${{ steps.scan.outputs.total-findings }}
+          ERRORS: ${{ steps.scan.outputs.errors-count }}
+          WARNINGS: ${{ steps.scan.outputs.warnings-count }}
+          HAS_ERRORS: ${{ steps.scan.outputs.has-errors }}
+        run: |
+          echo "Total findings: $TOTAL"
+          echo "Errors: $ERRORS"
+          echo "Warnings: $WARNINGS"
+          echo "Has errors: $HAS_ERRORS"
+
+          if [ "$TOTAL" = "0" ]; then
+            echo "FAIL: Expected findings from test fixtures but got 0"
+            exit 1
+          fi
+          echo "PASS: Findings detected as expected"
+
+  clean-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run code-hygiene on clean fixture only
+        uses: ./
+        with:
+          scan-path: "."
+          checks: "emails,secrets,network"
+          annotations: "false"
+        env:
+          INPUT_CONFIG_PATH: ".codehygiene-ci.yml"

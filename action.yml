@@ -1,0 +1,52 @@
+name: "Code Hygiene"
+description: "Scan any codebase for code hygiene issues: hardcoded emails, profanity, secrets, debug leftovers, and hardcoded IPs/URLs"
+author: "code-hygiene"
+
+inputs:
+  config-path:
+    description: "Path to consumer .codehygiene.yml config file"
+    required: false
+    default: ".codehygiene.yml"
+  fail-on-warning:
+    description: "Whether warnings should cause the action to fail"
+    required: false
+    default: "false"
+  checks:
+    description: "Comma-separated subset of checks to run (emails,profanity,secrets,debug,network). Empty = all."
+    required: false
+    default: ""
+  scan-path:
+    description: "Directory to scan"
+    required: false
+    default: "."
+  annotations:
+    description: "Emit ::error/::warning annotations on PRs"
+    required: false
+    default: "true"
+
+outputs:
+  total-findings:
+    description: "Total number of findings across all checks"
+    value: ${{ steps.scan.outputs.total-findings }}
+  errors-count:
+    description: "Number of error-severity findings"
+    value: ${{ steps.scan.outputs.errors-count }}
+  warnings-count:
+    description: "Number of warning-severity findings"
+    value: ${{ steps.scan.outputs.warnings-count }}
+  has-errors:
+    description: "Whether any error-severity findings were found (true/false)"
+    value: ${{ steps.scan.outputs.has-errors }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        INPUT_CONFIG_PATH: ${{ inputs.config-path }}
+        INPUT_FAIL_ON_WARNING: ${{ inputs.fail-on-warning }}
+        INPUT_CHECKS: ${{ inputs.checks }}
+        INPUT_SCAN_PATH: ${{ inputs.scan-path }}
+        INPUT_ANNOTATIONS: ${{ inputs.annotations }}
+      run: node "${{ github.action_path }}/src/scanner.mjs"

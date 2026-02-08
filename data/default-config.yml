@@ -1,0 +1,35 @@
+include: ["**"]
+exclude: []
+
+checks:
+  emails:
+    enabled: true
+    severity: error
+    allowlist: []
+    exclude: ["package.json", "*.lock", "*.toml", "LICENSE", ".mailmap"]
+
+  profanity:
+    enabled: true
+    severity: error
+    mode: extend
+    words: []
+    allowlist: []
+    exclude: []
+
+  secrets:
+    enabled: true
+    severity: error
+    allowlist: []
+    exclude: [".env.example", "*.lock"]
+
+  debug:
+    enabled: true
+    severity: warning
+    allowlist: []
+    exclude: []
+
+  network:
+    enabled: true
+    severity: warning
+    allowlist: []
+    exclude: ["docker-compose*.yml", "Dockerfile", ".env.example"]
