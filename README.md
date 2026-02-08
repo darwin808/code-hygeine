@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: darwin808/code-hygeine@main
+      - uses: darwin808/code-hygeine@v1
 ```
 
 That's it. All 5 checks run with sensible defaults — no config file needed.
@@ -35,7 +35,7 @@ That's it. All 5 checks run with sensible defaults — no config file needed.
 ### Run only specific checks
 
 ```yaml
-- uses: darwin808/code-hygeine@main
+- uses: darwin808/code-hygeine@v1
   with:
     checks: "secrets,emails"
 ```
@@ -43,7 +43,7 @@ That's it. All 5 checks run with sensible defaults — no config file needed.
 ### Fail on warnings too
 
 ```yaml
-- uses: darwin808/code-hygeine@main
+- uses: darwin808/code-hygeine@v1
   with:
     fail-on-warning: "true"
 ```
@@ -51,7 +51,7 @@ That's it. All 5 checks run with sensible defaults — no config file needed.
 ### Scan a subdirectory
 
 ```yaml
-- uses: darwin808/code-hygeine@main
+- uses: darwin808/code-hygeine@v1
   with:
     scan-path: "src"
 ```
@@ -59,7 +59,7 @@ That's it. All 5 checks run with sensible defaults — no config file needed.
 ### Use outputs as a gate in a later step
 
 ```yaml
-- uses: darwin808/code-hygeine@main
+- uses: darwin808/code-hygeine@v1
   id: hygiene
 
 - name: Block if errors found
